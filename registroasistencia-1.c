@@ -31,7 +31,6 @@ int registro[MAX_ALUMNOS + 1][MAX_CLASES + 1];
 void leerTexto(char *destino) 
 {
     scanf(" %99[^\n]", destino);
-    while (getchar() != '\n'); // limpia lo que sobre de la linea
 }
 
 void Pausa(const char *mensaje) 
