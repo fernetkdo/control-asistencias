@@ -58,9 +58,40 @@ int pedirRango(const char *pregunta, int min, int max)
 // MODULO ALTAS
 // ALTA DE MATERIA
 // ALTA DE ALUMNO
-
 // MODULO BAJAS
 // BAJA DE MATERIA
+void BajaMateria(void)
+{
+    int confi = 0;
+    printf("Dar de baja una materia\n");
+    printf("Materia: %s\n", nombre);
+    printf("Se BORRARÁN los datos de la materia, los %d alumnos registrados y las %d sesiones de asistencia.\n", numAlumnos, clasesImpartidas);
+    printf("esta acción no se puede deshacer\n");
+    printf("¿Confirmas? (1 = Borrar todo, 2 = No, cancelar): ");
+    scanf("%d", &confi);
+    while (getchar() != '\n');
+
+    if (confi == 1)
+    {
+        strcpy(nombre, "");
+        strcpy(profesor, "");
+        dias = 0;
+        horas = 0;
+        totalClases = 0;
+        faltasMax = 0;
+        numAlumnos = 0;
+        clasesImpartidas = 0;
+        minimo = 80;
+        materiaLista = false;
+        ListAlumCompleto = false;
+        printf("Materia eliminada exitosamente\n");
+    }
+    else
+    {
+        printf("Operación cancelada. No se eliminó ningún dato.\n");
+    }
+}
+
 // BAJA DE ALUMNO
 
 // MENU CAMBIOS
@@ -141,7 +172,7 @@ void cambio(void)
                     }
                     else 
                     {
-                        // BajaMateria();
+                        BajaMateria();
                     }
                     Pausa("Presiona ENTER para volver al menú...");
                 }
@@ -226,7 +257,7 @@ int main(void)
                 }
                 break;
             case 0:
-                printf("Seguro que deseas salir? (1 = si, salir / 0 = no, volver al menú): ");
+                printf("Seguro que deseas salir? (1 = Si, salir / 0 = no, volver al menú): ");
                 scanf("%d", &confirmar);
                 if(confirmar != 1)
                 {
