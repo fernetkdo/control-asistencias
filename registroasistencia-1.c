@@ -232,7 +232,7 @@ int main(void)
                         }
                     }
                 }
-                //system("cls");
+                // system("cls"); PRUEBA
                 break;
             case 3:
                 if(materiaLista == false)
