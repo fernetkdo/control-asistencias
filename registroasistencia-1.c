@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <ctype.h>
 #include <stdbool.h>
 
 //DEFINIR ACCIONES DE WINDOWS O LINUX
@@ -17,7 +18,7 @@
 // #define ARCHIVO coso.csv
 
 // VARIABLES GLOBALES 
-char nombre[100], profesor[100];
+char nombre[100], profesor[100], materia[100];
 int dias, horas, totalClases, faltasMax, numAlumnos, clasesImpartidas;
 int numMaterias = 0;  // pendiente para las 6 materias
 double minimo = 80;
@@ -55,9 +56,86 @@ int pedirRango(const char *pregunta, int min, int max)
     return v;
 }
 
+bool noVacios(char texto[]) 
+{
+ if (strlen(texto) == 0) { //Aqui solo checa que no este vacio
+        return false;
+    } 
+    return true;
+}
+
+bool soloLetras(char texto[]) 
+{ 
+   
+    for (int i= 0; texto[i] != '\0'; i++) { //revisa cada caracter ingresado hasta llegar al final
+        if (!isalpha((unsigned char)texto[i]) && texto[i] != ' ') { //si No es una letra o espacio 
+            return false; //encontro algo inválido
+        }    
+    } 
+    return true; //todo el texto es válido 
+}
+
 // MODULO ALTAS
 // ALTA DE MATERIA
+void AltaMateria(void) 
+{
+    printf("===== Alta de materia =====\n");
+    printf("Ingrese los datos socilitados y presiona ENTER\n");
+    printf("Nombre de la materia:\n ");
+    fgets(materia, sizeof(materia), stdin); //guarda el nombre de la materia
+    materia[strcspn(materia, "\n")] = '\0'; //cuenta caracteres hasta encontrar un salto de linea reemplaza con \0
+    
+    if (!noVacios(materia)) { //si esta vacio te dice
+        printf("El nombre de la materia no puede estar vacio, intentelo de nuevo\n");
+    }
+    if (!soloLetras(materia)) { //si hay numeros ps tmb dice que no
+        printf("Error el nombre solo debe contener letras\n");
+    }
+    
+    printf("Nombre del profesor:\n ");
+    fgets(profesor, sizeof(profesor), stdin);
+    profesor[strcspn(profesor, "\n")] = '\0';
+    
+    if (!noVacios(profesor)) { 
+        printf("El nombre del profesor no puede estar vacio, intentelo de nuevo\n");
+    }
+    if (!soloLetras(profesor)) { 
+        printf("Error el nombre solo debe contener letras\n");
+    }
+    
+    printf("Días asignados a la semana (entre 1 y 6) \n"); 
+    scanf("%d", &dias);
+    if (dias<=0 || dias>6) { //que sean dias positivos y menores a 6
+        printf("Valor no válido, debe ser un número ENTERO entre 1 y 6\n");
+    }
+    
+    printf("Horas por día (entre 1 y 4):\n ");
+    scanf("%d", &horas);
+    if (horas<=0 || horas>4){ //que sean positivas y menores a 4
+        printf("Valor no válido, debe ser un número ENTERO entre 1 y 6\n");  
+    }
+    
+    printf("Total de clases del semestre\n");
+    printf("Ejemplo: 2 días x 16 semanas= 32 clases\n");
+    printf("Total clases (entre 1 y 100): \n");
+    scanf("%d",&totalClases);
+    if (totalClases<=0 || totalClases>100) {
+        printf("Valor no válido, debe ser un número ENTERO entre 1 y 100\n");
+    }
+    
+    //faltasMax(calcularFaltasMaximas(totalClases, minimo)) //idk si lo pusieron, pero aqui se debería llamar a la función
+    printf("--- Materia registrada exitosamente--- \n");
+    printf("Materia: %s\n", materia);
+    printf("Profesor: %s\n", profesor);
+    printf("Horario: %d dia(s) por semana, %d hora(s) por semana\n", dias, horas);
+    printf("Total de clases: %d\n", totalClases);
+    //printf("Asistencia mínima: %d\n", minimo);
+    //printf("Faltas máximas permitidas: %s\n", faltasMax);
+    printf("Datos guardados\n");
+}
 // ALTA DE ALUMNO
+
+
 // MODULO BAJAS
 // BAJA DE MATERIA
 void BajaMateria(void)
@@ -97,11 +175,12 @@ void BajaMateria(void)
 // MENU CAMBIOS
 void cambio(void) 
 {
+    int c = -1; 
     printf("================ REGISTRO CAMBIOS ================\n");
     printf(" 1. Dar de alta (alumno o materia)\n");
     printf(" 2. Dar de baja (alumno o materia)\n");
     printf(" 0. Volver al menú principal\n");
-    int c = -1; 
+    
     scanf("%d", &c); 
     while (getchar() != '\n');
     {
@@ -120,7 +199,7 @@ void cambio(void)
                     printf("ERROR: ya hay %d clases registrada(s).\n", clasesImpartidas);
                 } else 
                 {
-                    // datosAsignatura();
+                    AltaMateria();
                     materiaLista = 1;
                 }
                 Pausa("Presiona ENTER para volver al menú...");
@@ -232,7 +311,7 @@ int main(void)
                         }
                     }
                 }
-                // system("cls"); PRUEBA
+                // system("cls");
                 break;
             case 3:
                 if(materiaLista == false)
