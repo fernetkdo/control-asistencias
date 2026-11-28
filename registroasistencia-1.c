@@ -14,7 +14,7 @@
 
 #define MAX_ALUMNOS 55
 #define MAX_CLASES 100
-// #define MAX_MATERIAS 6
+#define MAX_MATERIAS 6
 // #define ARCHIVO coso.csv
 
 // VARIABLES GLOBALES 
@@ -75,6 +75,30 @@ bool soloLetras(char texto[])
     return true; //todo el texto es válido 
 }
 
+// FUNCIONES PARA CÁLCULOS
+int calcularFaltasMaximas(int total, double min) 
+{
+    return (int)(total * (100 - min) / 100);
+}
+
+// Devuelve la posicion (1..cantidad) del alumno o 0 si no existe
+int BuscarAlumno(int cantidad, const char *cuentaBuscada) 
+{
+    for (int i = cantidad; i >= 1; i--)
+        if (strcmp(cuentas[i], cuentaBuscada) == 0) return i;
+    return 0;
+}
+
+double CalcularPorcentaje(int asistencias, int clases) 
+{
+    return round(((asistencias * 100.0) / clases) * 100) / 100;
+}
+
+int calcularMargen(int fMax, int faltasAlumno) 
+{
+    return fMax - faltasAlumno;
+}
+
 // MODULO ALTAS
 // ALTA DE MATERIA
 void AltaMateria(void) 
@@ -123,18 +147,49 @@ void AltaMateria(void)
         printf("Valor no válido, debe ser un número ENTERO entre 1 y 100\n");
     }
     
-    //faltasMax(calcularFaltasMaximas(totalClases, minimo)) //idk si lo pusieron, pero aqui se debería llamar a la función
+    faltasMax = (calcularFaltasMaximas(totalClases, minimo)); //idk si lo pusieron, pero aqui se debería llamar a la función
     printf("--- Materia registrada exitosamente--- \n");
     printf("Materia: %s\n", materia);
     printf("Profesor: %s\n", profesor);
     printf("Horario: %d dia(s) por semana, %d hora(s) por semana\n", dias, horas);
     printf("Total de clases: %d\n", totalClases);
-    //printf("Asistencia mínima: %d\n", minimo);
-    //printf("Faltas máximas permitidas: %s\n", faltasMax);
+    printf("Asistencia mínima: %.2f\n", minimo);
+    printf("Faltas máximas permitidas: %i\n", faltasMax);
     printf("Datos guardados\n");
+    numMaterias = numMaterias +1;
 }
 // ALTA DE ALUMNO
-
+void SolicitarDatosAlumnos(void) 
+{
+    char cuenta[100];
+    int valido;
+    printf("============ REGISTRAR ALUMNOS DEL GRUPO ============\n");
+    numAlumnos = pedirRango("¿Cuántos alumnos tiene el grupo? (entre 1 y 50): ", 1, MAX_ALUMNOS);
+    for (int i = 1; i <= numAlumnos; i++) 
+    {
+        printf("\n--- Alumno %d de %d ---\n", i, numAlumnos);
+        listas[i] = i;
+        do {
+            valido = 1;
+            printf("Número de cuenta (exactamente 9 dígitos, sin espacios): ");
+            leerTexto(cuenta);
+            if (strlen(cuenta) != 9) 
+            {
+                printf("El número de cuenta debe tener exactamente 9 dígitos.\n");
+                valido = 0;
+            } else if (BuscarAlumno(i - 1, cuenta) != 0) 
+            {
+                printf("Ese número de cuenta ya está registrado.\n");
+                valido = 0;
+            }
+        } while (!valido);
+        strcpy(cuentas[i], cuenta);
+        printf("Nombre completo: ");
+        leerTexto(nombres[i]);
+        faltas[i] = 0;
+    }
+    printf("\nSe registraron %d alumnos dados de alta.\n", numAlumnos);
+}
 
 // MODULO BAJAS
 // BAJA DE MATERIA
@@ -142,7 +197,7 @@ void BajaMateria(void)
 {
     int confi = 0;
     printf("Dar de baja una materia\n");
-    printf("Materia: %s\n", nombre);
+    printf("Materia: %s\n", materia);
     printf("Se BORRARÁN los datos de la materia, los %d alumnos registrados y las %d sesiones de asistencia.\n", numAlumnos, clasesImpartidas);
     printf("esta acción no se puede deshacer\n");
     printf("¿Confirmas? (1 = Borrar todo, 2 = No, cancelar): ");
@@ -151,7 +206,7 @@ void BajaMateria(void)
 
     if (confi == 1)
     {
-        strcpy(nombre, "");
+        strcpy(materia, "");
         strcpy(profesor, "");
         dias = 0;
         horas = 0;
@@ -162,6 +217,7 @@ void BajaMateria(void)
         minimo = 80;
         materiaLista = false;
         ListAlumCompleto = false;
+        numMaterias = numMaterias - 1;
         printf("Materia eliminada exitosamente\n");
     }
     else
@@ -204,7 +260,8 @@ void cambio(void)
                 }
                 Pausa("Presiona ENTER para volver al menú...");
             }
-            if (da == 2) {
+            if (da == 2) 
+            {
                 system(LIMPIAR);
                 if (!materiaLista) 
                 {
@@ -212,8 +269,9 @@ void cambio(void)
                 } else if (clasesImpartidas > 0) 
                 {
                     printf("ERROR: ya hay sesiones registradas y la lista de alumnos no puede cambiar.\n");
-                } else {
-                    // SolicitarDatosAlumnos();
+                } else 
+                {
+                    SolicitarDatosAlumnos();
                     ListAlumCompleto = 1;
                 }
                 Pausa("Presiona ENTER para volver al menú...");
@@ -268,21 +326,21 @@ int main(void)
     do
     {
         printf("================ SISTEMA DE INASISTENCIAS ================\n");
-        //printf(" Materias registradas: %d de %d \n", numMaterias, MAX_MATERIAS);
+        printf(" Materias registradas: %d de %d \n", numMaterias, MAX_MATERIAS);
         if (numMaterias > 0)
         {
-            printf(" Materia actual: %s | Alumnos registrados: %d\n", nombres, numAlumnos);
+            printf(" Materia actual: %s | Alumnos registrados: %d\n", materia, numAlumnos);
         }else
         {
             printf(" Materia actual: (ninguna).\n");
-            printf("------------------------------------------------\n");
-            printf(" 1. Registrar cambios (altas y bajas)\n");
-            printf(" 2. Asistencias\n");
-            printf(" 3. Generar reporte de asistencias\n");
-            printf(" 0. Salir\n");
-            printf("================================================\n");
-            printf("Ingrese una opción: ");
         }
+        printf("------------------------------------------------\n");
+        printf(" 1. Registrar cambios (altas y bajas)\n");
+        printf(" 2. Asistencias\n");
+        printf(" 3. Generar reporte de asistencias\n");
+        printf(" 0. Salir\n");
+        printf("================================================\n");
+        printf("Ingrese una opción: ");
         scanf("%d", &M1);
         system(LIMPIAR);
         switch (M1)
@@ -311,7 +369,7 @@ int main(void)
                         }
                     }
                 }
-                // system("cls");
+                system(LIMPIAR);
                 break;
             case 3:
                 if(materiaLista == false)
@@ -335,6 +393,8 @@ int main(void)
                     }
                 }
                 break;
+            case 4:
+                break;  
             case 0:
                 printf("Seguro que deseas salir? (1 = Si, salir / 0 = no, volver al menú): ");
                 scanf("%d", &confirmar);
