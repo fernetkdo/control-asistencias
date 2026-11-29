@@ -285,7 +285,7 @@ void cambio(void)
             printf(" 0. Volver al menú principal\n");
             int db = -1; 
             scanf("%d", &db); 
-            while (getchar() != '\n')
+            while (getchar() != '\n');
             {
                 if (db == 1) 
                 {
@@ -318,9 +318,34 @@ void cambio(void)
     }
 }
 
+//POSICION DE ALUMNO EN LISTAS
 
-// MODULO 3 GENERAR REPORTE DE ASISTENCIAS
-void ReporteAsistencias(char nombre[], char profesor[], int dias, int horas, int totalClases, double minimo, int faltasMax, char cuentas[][20], char nombres[][100], int listas[], int faltas[], int registro[][MAX_CLASES + 1], int numAlumnos, int clasesImpartidas)
+//MODULO PORCENTAJE DE ASISTENCIAS
+void buscarAlumno(cuentas, cantidad, cuentaBuscada)
+{
+    int pos;
+    if(cantidad=0){
+        pos=0
+    } else {
+        if(cuentas[cantidad]=cuentaBuscada){
+            pos=cantidad;
+        } else {
+            pos=buscarAlumno(cuentas, cantidad-1, cuentaBuscada);
+        }   
+    }
+}
+
+//MODULO CALCULO MARGEN DE FALTAS RESTANTES
+void calcularMargen(faltasMax, faltasAlumno)
+{
+    int margen
+    margen = faltasMax-faltasAlumno
+}
+
+//MODULO GENERAR NOTIFICACION
+
+// MODULO GENERAR REPORTE DE ASISTENCIAS
+void reporteAsistencias(char nombre[], char profesor[], int dias, int horas, int totalClases, double minimo, int faltasMax, char cuentas[][20], char nombres[][100], int listas[], int faltas[], int registro[][MAX_CLASES + 1], int numAlumnos, int clasesImpartidas)
 {
     int op, i, j, pos, asistencias, margen, alertasProf;
     float porcentaje;
@@ -390,6 +415,35 @@ void ReporteAsistencias(char nombre[], char profesor[], int dias, int horas, int
                 printf("Sesiones: %d de %d impartidas | Limite de Faltas: %d (%.2f%% min.)\n", clasesImpartidas, totalClases, faltasMax, minimo);
                 printf("========================================================\n");    
 
+                alertasProf=0;
+                for(i=1; i< numAlumnos; i++){
+                    asistencias=clasesImpartidas-faltas[i];
+                    porcentaje=calcularPorcentaje(asistencias, clasesImpartidas);
+                    margen=calcularMargen(faltasMax, faltas[i]);
+
+                    printf();
+                    printf();
+                    printf();
+                    printf("========================================================\n"); 
+
+                    if (margen<=1){
+                        alertasProf=alertasProf+1;
+                    } 
+                }
+                printf("================ REPORTE NOTIFICACIONES PROFESOR ================\n");
+                if (alertasProf==0){
+                    printf("Ningun Alumno ha excedido ni esta a punto de exceder el limite de faltas");
+                } else {
+                    printf("ATENCION: hay %d alumno(s) que requieren aviso:", alertasProf);
+                    for(i=1; i< numAlumnos; i++){
+                        margen=calcularMargen(faltasMax, faltas[i]);
+                        if(margen<=1){
+                            printf("* %s (No. de Cuenta: %s)  -> %s\n", nombres[i], cuentas[i], obtenerNotificacion(faltas[i], faltasMax, 2));
+                        }  
+                    }
+                }
+                pause("Presiona Enter para volver al submenu...");
+                break;
             default:  
                 printf("ERROR: Ingresa un valor valido\n");
                 pause("Presiona Enter para volver al submenu...");
