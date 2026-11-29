@@ -285,7 +285,7 @@ void cambio(void)
             printf(" 0. Volver al menú principal\n");
             int db = -1; 
             scanf("%d", &db); 
-            while (getchar() != '\n');
+            while (getchar() != '\n')
             {
                 if (db == 1) 
                 {
@@ -316,6 +316,86 @@ void cambio(void)
             }
         }
     }
+}
+
+
+// MODULO 3 GENERAR REPORTE DE ASISTENCIAS
+void ReporteAsistencias(char nombre[], char profesor[], int dias, int horas, int totalClases, double minimo, int faltasMax, char cuentas[][20], char nombres[][100], int listas[], int faltas[], int registro[][MAX_CLASES + 1], int numAlumnos, int clasesImpartidas)
+{
+    int op, i, j, pos, asistencias, margen, alertasProf;
+    float porcentaje;
+    char cuentaBuscada[20];
+    
+    do {
+        limpiarPantalla();
+        printf("================ REPORTE DE ASISTENCIAS ================\n");
+        printf("1. Reporte y Notificacion para el Alumno\n");
+        printf("2. Reporte de Materia y Notificaciones para el Profesor\n");
+        printf("0. Volver al Menu Principal\n");
+        printf("========================================================\n");
+        printf("Opcion: ");
+        scanf("%d", &op);
+
+        switch (op) {
+            case 0:
+                printf("Regresando al menu principal\n");
+                pause("Presiona Enter para volver al menu...");
+                break;
+
+            case 1:
+                limpiarPantalla();
+                printf("================ CONSULTA Y NOTIFICACION AL ALUMNO ================\n");
+                printf("Ingresa el Numero de Cuenta: ");
+                scanf("%s", cuentaBuscada);
+
+                pos = BuscarAlumno(cuentas, numAlumnos, cuentaBuscada);
+
+                if (pos == 0) {
+                    printf("ERROR: No se encontro el numero de cuenta\n");
+                } else {
+                    asistencias = clasesImpartidas - faltas[pos];
+                    porcentaje = calcularPorcentaje(asistencias, clasesImpartidas);
+                    margen = calcularMargen(faltasMax, faltas[pos]);
+
+                    printf("\nAlumno: %s (No.Lista: %d | No. de Cuenta: %s)\n", nombres[pos], listas[pos], cuentas[pos]);
+                    printf("Materia: %s | Profesor: %s\n", nombre, profesor);
+                    printf("===================================================================\n");
+                    printf("Clases Impartidas: %d de %d\n", clasesImpartidas, totalClases);
+                    printf("Asistencias Registradas: %d\n", asistencias);
+                    printf("Faltas Acumuladas: %d de %d Permitidas\n", faltas[pos], faltasMax);
+                    printf("Porcentaje Actual: %.2f%% (Minimo requerido: %.2f%%)\n", porcentaje, minimo);
+
+                    if (margen>=0){
+                        printf("Margen de Faltas: Te quedan %d falta/s disponible/s\n", margen);
+                    } else {
+                        printf("Margen de Faltas: 0 (Excedido por %d falta/s)\n", faltas[pos]-faltasMax);
+                    } 
+
+                   printf("Historial de Sesiones (1=Asistio, 0=Falto):");
+                   for (j=1; j< clasesImpartidas; j++){
+                    printf("[%d:%d]", j, registro[pos][j]);
+                   }                       
+                   printf(\n"===================================================================\n");
+                   printf("Notificacion al Alumno");
+                   printf("-> %s\n", obtenerNotificacion(faltas[pos], faltasMax, 1));   
+
+                }
+                pause("Presiona Enter para volver al submenu...");
+                break;   
+            case 2:
+                limpiarPantalla();
+                printf("================ REPORTE DE MATERIA(PROFESOR) ================\n");
+                printf("Materia: %s | Profesor: %s\n", nombre, profesor);
+                printf("Horario: %d dia(s)/semana , %d hora(s)/dia\n", dias, horas);
+                printf("Sesiones: %d de %d impartidas | Limite de Faltas: %d (%.2f%% min.)\n", clasesImpartidas, totalClases, faltasMax, minimo);
+                printf("========================================================\n");    
+
+            default:  
+                printf("ERROR: Ingresa un valor valido\n");
+                pause("Presiona Enter para volver al submenu...");
+                break;     
+            }    
+        }while (op!=0);
 }
 
 
