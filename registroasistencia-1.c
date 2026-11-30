@@ -230,13 +230,13 @@ void BajaMateria(void)
 void bajaAlumno (void)
 {
 
-int i, j pos, confi;
+int i, j, pos, confi;
 char cuentaBuscada [100];
 printf ("Dar de baja a un alumno\n");
 printf ("Alumnos registrados\n");
 for (i=1; i<=numAlumnos; i++)
 {
-  printf ("No. &d | No, de cuenta: %s | %s\n", listas[i], cuentas [i], nombres [i]);
+  printf ("No. %d | No, de cuenta: %s | %s\n", listas[i], cuentas [i], nombres [i]);
 }
 printf ("\n");
 printf ("Ingresa el número de cuenta del alumno a dar de baja: ");
@@ -260,7 +260,7 @@ else
        strcpy(nombres[i], nombres [i+1]);
        faltas[i] = faltas[i+1];
        listas [i] = i;
-       for (j=1; j<= clasesImpartidas, j++)
+       for (j=1; j<= clasesImpartidas; j++)
        {
           registro[i][j]=registro [i+1][j];
        }
