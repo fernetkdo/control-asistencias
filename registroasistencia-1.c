@@ -227,7 +227,59 @@ void BajaMateria(void)
 }
 
 // BAJA DE ALUMNO
+void bajaAlumno (void)
+{
 
+int i, j pos, confi;
+char cuentaBuscada [100];
+printf ("Dar de baja a un alumno\n");
+printf ("Alumnos registrados\n");
+for (i=1; i<=numAlumnos; i++)
+{
+  printf ("No. &d | No, de cuenta: %s | %s\n", listas[i], cuentas [i], nombres [i]);
+}
+printf ("\n");
+printf ("Ingresa el número de cuenta del alumno a dar de baja: ");
+leerTexto(cuentaBuscada);
+while (getchar() != '\n'); // Borra el enter
+pos = BuscarAlumno (numAlumnos, cuentaBuscada);
+if (pos==0)
+{
+  printf ("ERROR: No se encontró ningún alumno con ese número de cuenta.\n");
+}
+else
+{
+   printf("Se eliminará el alumnx: %s (No. %d). \n", nombres[pos], listas [pos]);
+   printf ("Se borrarán sus asistencias y sus %d falta(s) registrada(s).\n", faltas[pos]);  
+   confi= pedirRango("Confirmas? (1=Dar de baja, 2=No, cancelar): ", 1, 2);
+   if (confi ==1)
+    {
+     for (i=pos; i<= numAlumnos - 1; i++)
+     {
+       strcpy(cuentas[i], cuentas [i+1]);
+       strcpy(nombres[i], nombres [i+1]);
+       faltas[i] = faltas[i+1];
+       listas [i] = i;
+       for (j=1; j<= clasesImpartidas, j++)
+       {
+          registro[i][j]=registro [i+1][j];
+       }
+     }
+      numAlumnos--;
+      printf("Alumno eliminado exitosamente, alumnos restantes: %d\n", numAlumnos);
+      if (numAlumnos==0)
+      {
+         ListAlumCompleto=false;
+         clasesImpartidas=0;
+         printf ("Ya no quedan alumnos registrados, se eliminaron las clases, da de alta el grupo nuevamente\n");
+      }
+    }
+    else
+    {
+      printf("Operación cancelada. No se eliminó ningún dato.\n");
+    }
+  }
+}
 // MENU CAMBIOS
 void cambio(void) 
 {
