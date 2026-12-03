@@ -16,6 +16,8 @@
 #define MAX_CLASES 100
 #define MAX_MATERIAS 6
 // #define ARCHIVO coso.csv
+#define MAXN 100 // Maximo de letras para el nombre (99 letras + '\0' de fin de texto)
+#define MAXC 11 // Se da espacio de sobra para que fgets NO recorte si escriben de mas
 
 // VARIABLES GLOBALES 
 char nombre[100], profesor[100], materia[100];
@@ -24,7 +26,7 @@ int numMaterias = 0;  // pendiente para las 6 materias
 double minimo = 80;
 bool materiaLista, ListAlumCompleto;
  
-char cuentas[MAX_ALUMNOS + 1][20], nombres[MAX_ALUMNOS + 1][100];
+char cuentas[MAX_ALUMNOS + 1][MAXC], nombres[MAX_ALUMNOS + 1][MAXN];
 int listas[MAX_ALUMNOS + 1], faltas[MAX_ALUMNOS + 1];
 int registro[MAX_ALUMNOS + 1][MAX_CLASES + 1];
 
@@ -96,6 +98,115 @@ double CalcularPorcentaje(int asistencias, int clases)
 int calcularMargen(int fMax, int faltasAlumno) 
 {
     return fMax - faltasAlumno;
+}
+
+// FUNCIONES PARA REGISTRAR ALUMNOS 
+// Funcion que pide y valida el numero de cuenta
+void pedirCuenta(char cuenta[][MAXC], int idx)
+{   bool error; //Dice si hubo algun error al escribir (true = repetir o sea que hubo error)
+
+    do{ 
+        error= false;  // Al iniciar cada intento se entiende que no hay errores
+        
+        printf("Ingrese el numero de cuenta: ");
+        // fgets lee texto desde el teclado (stdin = entrada estandar)
+        // Lee maximo MAXC - 1 caracteres, al final agrega automaticamente \0
+        fgets(cuenta[idx],MAXC,stdin);
+        // strlen cuenta cuantos caracteres tiene la cadena sin contar el \0
+        size_t len = strlen(cuenta[idx]);
+        // Si el ultimo caracter es '\n', significa que todo cupo en el arreglo
+        if (len > 0 && cuenta[idx][len - 1] == '\n') {  //Reemplaza el /n por un \0
+            cuenta[idx][len - 1] = '\0';
+        } else {     // Si NO termino en \n, quedo basura pendiente en el teclado
+            int c;
+            // Lee y desecha todo lo que sobro hasta encontrar el \n
+            while ((c = getchar()) != '\n' && c != EOF) {
+            }   
+        }
+        //Revisar que no este vacio o solo haya espacios
+        bool tieneAlgo = false;
+        for (int j=0; cuenta[idx][j] != '\0'; j++)
+        {
+             // Si encontramos al menos un caracter que NO sea espacio ni tabulador, no esta vacio
+            if (cuenta[idx][j] != ' ' && cuenta[idx][j] != '\t' && cuenta[idx][j] != '\n') { //Aqui solo checa que no este vacio
+            tieneAlgo = true;
+            }
+        }
+        if (!tieneAlgo){ //Aquí se detecto
+            printf("El numero de cuenta del alumno o alumna no puede estar vacio, intentelo de nuevo\n");   
+            error =true; 
+        }
+        //Revisar que tenga exactamente 9 caracteres
+        // Usamos 'else if' para no mostrar este error si ya se sabe que está vacio
+        else if (strlen(cuenta[idx]) != 9) {
+            printf("El numero de cuenta debe contener 9 caracteres numericos\n");
+            error = true;
+        }    
+    //Revisar que la cuenta no este repetida  
+    // Comparamos la cuenta actual (idx) contra todas las registradas antes (0 hasta idx-1) 
+        for (int conta=1; conta<idx; conta++)
+        {
+            // strcmp compara dos textos, si devuelve 0 (son iguales)
+            if (strcmp(cuenta[conta], cuenta[idx]) == 0)
+            {
+                printf("Ese numero de cuenta ya esta registrado\n");
+                error = true;
+            }
+        }    
+    } while (error); // Si hay error, vuelve a pedir el numero de cuenta
+}
+
+//Pide y valida el nombre del alumno
+void pedirNom(char nomAlu[][MAXN], int idx) {
+    bool error;
+
+    do {
+        error = false;
+
+        printf("Ingrese el nombre del alumno o alumna (sin acentos) :\t");
+        fgets(nomAlu[idx], MAXN, stdin); //Lee hasta 99 caracteres desde el teclado (stdin)
+
+        size_t len = strlen(nomAlu[idx]);
+        
+        // Limpieza del salto de linea \n o del exceso de caracteres 
+        if (len > 0 && nomAlu[idx][len - 1] == '\n') {
+            // Si el ultimo caracter es \n, si cupo completo solo lo borramos
+            nomAlu[idx][len - 1] = '\0';
+        } else {
+            // Si NO termino en '\n', quedo basura pendiente en el teclado:
+            // limpiamos hasta encontrar el '\n' del Enter.
+            int c;
+            while ((c = getchar()) != '\n' && c != EOF) {}
+        }
+
+        //Revisar que no este vacio o solo con espacios/tabs
+        bool noVacios= false;
+        for (int k = 0; nomAlu[idx][k] != '\0'; k++) {
+            if (nomAlu[idx][k] != ' ' && nomAlu[idx][k] != '\t' && nomAlu[idx][k] != '\n') {
+                noVacios = true;
+            }
+        }
+
+        if (!noVacios) {
+            printf("El nombre del alumno o alumna no puede estar vacio, intentelo de nuevo\n");
+            error = true;
+        }
+
+        //Revisar que solo tenga letras/espacios
+        bool soloLetras = false;
+        for (int i = 0; nomAlu[idx][i] != '\0'; i++) {
+            // isalpha verifica si es letra. Si NO es letra y tampoco es espacio, es invalido.
+            if (!isalpha((unsigned char)nomAlu[idx][i]) && nomAlu[idx][i] != ' ') {
+                soloLetras = true;
+            }
+        }
+
+        if (soloLetras) {
+            printf("El nombre solo puede contener letras y espacios, intentelo de nuevo\n");
+            error = true;
+        }
+
+    } while (error);
 }
 
 // MODULO ALTAS
@@ -174,38 +285,22 @@ void AltaMateria(void)
 }
 
 // ALTA DE ALUMNO
-void SolicitarDatosAlumnos(void) 
+int solicitarDatosAlu(int nalu)
 {
-    char cuenta[100];
-    int valido;
-    printf("============ REGISTRAR ALUMNOS DEL GRUPO ============\n");
-    numAlumnos = pedirRango("¿Cuántos alumnos tiene el grupo? (entre 1 y 50): ", 1, MAX_ALUMNOS);
-    for (int i = 1; i <= numAlumnos; i++) 
+    printf("\n====== REGISTRAR ALUMNOS Y/O ALUMNAS DEL GRUPO ======\n");
+    for (int i = 1; i <= nalu; i++)
     {
-        printf("\n--- Alumno %d de %d ---\n", i, numAlumnos);
+        printf("\n--- Alumno %d de %d ---\n", i, nalu);
+        pedirCuenta(cuentas, i);
+        pedirNom(nombres, i);
         listas[i] = i;
-        do {
-            valido = 1;
-            printf("Número de cuenta (exactamente 9 dígitos, sin espacios): ");
-            leerTexto(cuenta);
-            if (strlen(cuenta) != 9) 
-            {
-                printf("El número de cuenta debe tener exactamente 9 dígitos.\n");
-                valido = 0;
-            } else if (BuscarAlumno(i - 1, cuenta) != 0) 
-            {
-                printf("Ese número de cuenta ya está registrado.\n");
-                valido = 0;
-            }
-        } while (!valido);
-        strcpy(cuentas[i], cuenta);
-        printf("Nombre completo: ");
-        leerTexto(nombres[i]);
         faltas[i] = 0;
+        for (int j = 0; j <= MAX_CLASES; j++) registro[i][j] = 0;
     }
-    while (getchar() != '\n');
-    printf("\nSe registraron %d alumnos dados de alta.\n", numAlumnos);
+    printf("\nSe registraron %d alumnos/alumnas.\n", nalu);
+    return nalu;
 }
+
 
 // MODULO BAJAS
 // BAJA DE MATERIA
@@ -299,7 +394,10 @@ void bajaAlumno(void)
 // MENU CAMBIOS
 void cambio(void) 
 {
-    int c = -1; 
+    int c = -1;
+    int nalu; //Cantidad de alumnos que el usuario quiere registrar 
+    int lista_alu = 0;   // Contador de alumnos ya registrados
+    int i=0;
     printf("================ REGISTRO CAMBIOS ================\n");
     printf(" 1. Dar de alta (alumno o materia)\n");
     printf(" 2. Dar de baja (alumno o materia)\n");
@@ -339,7 +437,17 @@ void cambio(void)
                 printf("ERROR: ya hay sesiones registradas y la lista de alumnos no puede cambiar.\n");
             } else 
             {
-                SolicitarDatosAlumnos();
+                
+                if (lista_alu < MAX_ALUMNOS)
+                {
+                    nalu = pedirRango("Numero de alumnos a registrar (1 a 55): ", 1, MAX_ALUMNOS);
+                    numAlumnos = solicitarDatosAlu(nalu);
+                    ListAlumCompleto = true;
+                } 
+                else 
+                {
+                    printf("\n[!] Se a alcanzado el límite máximo de alumnos (60)\n");
+                }
                 ListAlumCompleto = 1;
             }
             Pausa("Presiona ENTER para volver al menú...");
@@ -417,8 +525,11 @@ const char *obtenerNotificacion(int faltasAlumno, int faltasMax, int destinatari
     return aviso;
 }
 
+// MODULO REGISTRO DE ASISTENCIAS PENDIENTE
+
+
 // MODULO GENERAR REPORTE DE ASISTENCIAS
-void reporteAsistencias(char nombre[], char profesor[], int dias, int horas, int totalClases, double minimo, int faltasMax, char cuentas[][20], char nombres[][100], int listas[], int faltas[], int registro[][MAX_CLASES + 1], int numAlumnos, int clasesImpartidas)
+void ReporteAsistencias(void)
 {
     int op, i, j, pos, asistencias, margen, alertasProf;
     float porcentaje;
@@ -495,6 +606,9 @@ void reporteAsistencias(char nombre[], char profesor[], int dias, int horas, int
                     porcentaje = CalcularPorcentaje(asistencias, clasesImpartidas);
                     margen = calcularMargen(faltasMax, faltas[i]);
 
+                    printf("No. %d | No. de Cuenta: %s | %s\n", listas[i], cuentas[i], nombres[i]);
+                    printf(" Asistencias: %d / %d (%.2f%%) | Faltas: %d/%d | Margen: %d\n", asistencias, clasesImpartidas, porcentaje, faltas[i], faltasMax, margen);
+                    printf("\t\tEstado: %s\n", obtenerNotificacion(faltas[i], faltasMax, 2));
                     printf("========================================================\n"); 
 
                     if (margen <= 1) {
@@ -569,7 +683,7 @@ int main(void)
                             printf("ERROR: ya registraste las %d clase del semestre\n", totalClases);
                         } else
                         {
-                            // MODULO RegistrarAsistencia();
+                            // RegistrarAsistencia();
                         }
                     }
                 }
@@ -590,7 +704,7 @@ int main(void)
                             printf("ERROR: No se ha registrado ninguna clase\n");
                         } else
                         {
-                            // ReporteAsistencias();
+                            ReporteAsistencias();
                         }
                     }
                 }
