@@ -340,8 +340,8 @@ void BajaMateria(void)
 // BAJA DE ALUMNO
 void bajaAlumno(void)
 {
-    int i, j, pos, confi;
-    char cuentaBuscada[100];
+    int i, j, pos, confi; // pos guarda la posición del alumno q se va a borrar
+    char cuentaBuscada[100]; //guarda el número de cuenta
     printf("Dar de baja a un alumno\n");
     printf("Alumnos registrados\n");
     for (i = 1; i <= numAlumnos; i++)
@@ -352,7 +352,7 @@ void bajaAlumno(void)
     printf("Ingresa el número de cuenta del alumno a dar de baja: ");
     leerTexto(cuentaBuscada);
     while (getchar() != '\n'); // Borra el enter
-    pos = BuscarAlumno(numAlumnos, cuentaBuscada);
+    pos = BuscarAlumno(numAlumnos, cuentaBuscada); //Compara la cuenta ingresada con las registradas
     if (pos == 0)
     {
         printf("ERROR: No se encontró ningún alumno con ese número de cuenta.\n");
@@ -361,21 +361,21 @@ void bajaAlumno(void)
     {
         printf("Se eliminará el alumnx: %s (No. %d). \n", nombres[pos], listas[pos]);
         printf("Se borrarán sus asistencias y sus %d falta(s) registrada(s).\n", faltas[pos]);  
-        confi = pedirRango("Confirmas? (1=Dar de baja, 2=No, cancelar): ", 1, 2);
+        confi = pedirRango("Confirmas? (1=Dar de baja, 2=No, cancelar): ", 1, 2); //PedirRango repite la pregunta hasta que el usuario escriba 1 o 2.
         if (confi == 1)
         {
-            for (i = pos; i <= numAlumnos - 1; i++)
+            for (i = pos; i <= numAlumnos - 1; i++) // Sobreescribe al alumno en la posición anterior
             {
-                strcpy(cuentas[i], cuentas[i + 1]);
+                strcpy(cuentas[i], cuentas[i + 1]); //strcpy copia un texto sobre otro
                 strcpy(nombres[i], nombres[i + 1]);
-                faltas[i] = faltas[i + 1];
-                listas[i] = i;
-                for (j = 1; j <= clasesImpartidas; j++)
+                faltas[i] = faltas[i + 1]; //Pasa las faltas del siguiente alumno
+                listas[i] = i; // Renumera al alumno en su nueva posición
+                for (j = 1; j <= clasesImpartidas; j++) //Este ciclo copia todas las asistencias para q se conserve el historial
                 {
                     registro[i][j] = registro[i + 1][j];
                 }
             }
-            numAlumnos--;
+            numAlumnos--; //Baja el total de alumnos
             printf("Alumno eliminado exitosamente, alumnos restantes: %d\n", numAlumnos);
             if (numAlumnos == 0)
             {
@@ -525,8 +525,56 @@ const char *obtenerNotificacion(int faltasAlumno, int faltasMax, int destinatari
     return aviso;
 }
 
-// MODULO REGISTRO DE ASISTENCIAS PENDIENTE
-
+// MODULO REGISTRO DE ASISTENCIAS
+void RegistrarAsistencia(void)
+{
+   int numclase, asist, falt, estado, i, gu; // asist y falt-> contadores de cuantos asistieron o faltaron
+ // estado-> guarda la respuesta de un alumno (1 o 0)
+ // gu-> guarda el usuario que quiere guardar o quitar.
+   int temp[MAX_ALUMNOS + 1]; 
+ 
+   // valores iniciales:
+   numclase= clasesImpartidas+1;
+   asist=0;
+   falt=0;
+   printf("REGISTRO DE ASISTENCIA: CLASE %d DE %d\n ", numclase, totalClases);
+   printf("1= asistio, 0= faltó\n");
+ 
+    // Aquí pasa la lista:
+   for (i=1; i<= numAlumnos; i++)
+    
+      printf ("No. %d - %s",  listas[i], nombres[i]);
+      estado= pedirRango("->", 0, 1); // muestra la pregunta y si el numero es diferente de 1 o 0, vuelve a preguntar
+      temp[i]= estado; // guarda la respuesta en el arreglo temporal
+      if (estado == 1)
+       {
+         asist++;
+       }
+       else
+       {
+         falt++;
+       }
+   }
+   printf ("\nAsistieron %d y faltaron %d.\n", asist, falt);
+   gu= pedirRango("Quieres guardar los cambios? 1= si, guardar / 0= No, descartar y volver al menu: "
+   if (gu==1) //Se guardan los datos si confirmó
+    {
+      for(i=1; i<= numAlumnos; i++)
+       {
+          registro[i][numclase] = temp[i]; // Se pasan los datos guardados del arreglo temporal "temp" a la tabla definitiva de asistencias y faltas, donde registro es una matriz
+          if (temp[i] == 0)
+           {
+                faltas[i]++; // Le suma una falta
+            }
+        }
+        clasesImpartidas = numclase;
+        printf("Cambios guardados, %d de %d clases registradas\n", clasesImpartidas, totalClases); 
+      }
+      else
+      {
+        printf("No se guardo ningun dato\n");
+      }
+   }
 
 // MODULO GENERAR REPORTE DE ASISTENCIAS
 void ReporteAsistencias(void)
