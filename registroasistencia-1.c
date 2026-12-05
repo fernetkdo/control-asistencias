@@ -525,57 +525,6 @@ const char *obtenerNotificacion(int faltasAlumno, int faltasMax, int destinatari
     return aviso;
 }
 
-// MODULO REGISTRO DE ASISTENCIAS
-void RegistrarAsistencia(void)
-{
-   int numclase, asist, falt, estado, i, gu; // asist y falt-> contadores de cuantos asistieron o faltaron
- // estado-> guarda la respuesta de un alumno (1 o 0)
- // gu-> guarda el usuario que quiere guardar o quitar.
-   int temp[MAX_ALUMNOS + 1]; 
- 
-   // valores iniciales:
-   numclase= clasesImpartidas+1;
-   asist=0;
-   falt=0;
-   printf("REGISTRO DE ASISTENCIA: CLASE %d DE %d\n ", numclase, totalClases);
-   printf("1= asistio, 0= faltó\n");
- 
-    // Aquí pasa la lista:
-   for (i=1; i<= numAlumnos; i++)
-    
-      printf ("No. %d - %s",  listas[i], nombres[i]);
-      estado= pedirRango("->", 0, 1); // muestra la pregunta y si el numero es diferente de 1 o 0, vuelve a preguntar
-      temp[i]= estado; // guarda la respuesta en el arreglo temporal
-      if (estado == 1)
-       {
-         asist++;
-       }
-       else
-       {
-         falt++;
-       }
-   }
-   printf ("\nAsistieron %d y faltaron %d.\n", asist, falt);
-   gu= pedirRango("Quieres guardar los cambios? 1= si, guardar / 0= No, descartar y volver al menu: "
-   if (gu==1) //Se guardan los datos si confirmó
-    {
-      for(i=1; i<= numAlumnos; i++)
-       {
-          registro[i][numclase] = temp[i]; // Se pasan los datos guardados del arreglo temporal "temp" a la tabla definitiva de asistencias y faltas, donde registro es una matriz
-          if (temp[i] == 0)
-           {
-                faltas[i]++; // Le suma una falta
-            }
-        }
-        clasesImpartidas = numclase;
-        printf("Cambios guardados, %d de %d clases registradas\n", clasesImpartidas, totalClases); 
-      }
-      else
-      {
-        printf("No se guardo ningun dato\n");
-      }
-   }
-
 // MODULO GENERAR REPORTE DE ASISTENCIAS
 void ReporteAsistencias(void)
 {
