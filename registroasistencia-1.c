@@ -18,6 +18,8 @@
 #define ARCHIVO "asistencia.csv"
 #define MAXN 100 // Maximo de letras para el nombre (99 letras + '\0' de fin de texto)
 #define MAXC 11 // Se da espacio de sobra para que fgets NO recorte si escriben de mas
+#define MAXT 100
+#define MAXP 100
 
 // VARIABLES GLOBALES. En la parte inicial tiene el clasificador por materia
 int mActual = 0; // indicador de la materia actual (1 a 6)
@@ -242,76 +244,174 @@ void pedirNom(char nomAlu[][MAXN], int idx) {
 
 // MODULO ALTAS
 // ALTA DE MATERIA
-void AltaMateria(int m) 
-{
-    printf("===== Alta de materia =====\n");
-    printf("Ingrese los datos solicitados y presiona ENTER\n");
+// Aquí dias, horas y totalClases se pasan  por Valor (solo se  necesita imprimir los números, no cambiarlos)
 
-    do {
-        printf("Nombre de la materia:\n ");
-        fgets(materia[m], sizeof(materia), stdin); //guarda el nombre de la materia
-        materia[m][strcspn(materia[m], "\n")] = '\0'; //cuenta caracteres hasta encontrar un salto de linea reemplaza con \0
-        
-        if (!noVacios(materia[m])) { //si esta vacio te dice
-            printf("El nombre de la materia no puede estar vacio, intentelo de nuevo\n");
-        } else if (!soloLetras(materia[m])) { //si hay numeros ps tmb dice que no
-            printf("Error el nombre solo debe contener letras\n");
-        }
-    } while (!noVacios(materia[m]) || !soloLetras(materia[m]));
-    
-    do {
-        printf("Nombre del profesor:\n ");
-        fgets(profesor[m], sizeof(profesor), stdin);
-        profesor[m][strcspn(profesor[m], "\n")] = '\0';
-        
-        if (!noVacios(profesor[m])) { 
-            printf("El nombre del profesor no puede estar vacio, intentelo de nuevo\n");
-        } else if (!soloLetras(profesor[m])) { 
-            printf("Error el nombre solo debe contener letras\n");
-        }
-    } while (!noVacios(profesor[m]) || !soloLetras(profesor[m]));
-    
-    do {
-        printf("Días asignados a la semana (entre 1 y 6) \n"); 
-        dias[m] = 0;
-        scanf("%d", &dias[m]);
-        while (getchar() != '\n');
-        if (dias[m] <= 0 || dias[m] > 6) { //que sean dias positivos y menores a 6
-            printf("Valor no válido, debe ser un número ENTERO entre 1 y 6\n");
-        }
-    } while (dias[m] <= 0 || dias[m] > 6);
-    
-    do {
-        printf("Horas por día (entre 1 y 4):\n ");
-        horas[m] = 0;
-        scanf("%d", &horas[m]);
-        while (getchar() != '\n');
-        if (horas[m] <= 0 || horas[m] > 4) { //que sean positivas y menores a 4
-            printf("Valor no válido, debe ser un número ENTERO entre 1 y 4\n");  
-        }
-    } while (horas[m] <= 0 || horas[m] > 4);
-    
-    do {
+void informe(char materia[MAXT],char profesor[MAXP],int dias,int horas,int totalClases){ //imprime el reporte
+    int faltasMax = calcularFaltasMaximas(totalClases, minimo); //idk si lo pusieron, pero aqui se debería llamar a la función
+    printf("--- Materia registrada exitosamente--- \n");
+    printf("Materia: %s\n", materia);
+    printf("Profesor/Profesora: %s\n", profesor);
+    printf("Horario: %d dia(s) por semana, %d hora(s) por semana\n", dias, horas);
+    printf("Total de clases: %d\n", totalClases);
+    printf("Asistencia mínima: %.2f\n", minimo);
+    printf("Faltas máximas permitidas: %d\n", faltasMax);
+    printf("Datos guardados exitosamente\n");
+    Pausa("Presiona ENTER para volver al menú...");
+}
+
+void clasesSms(int *totalClases){ //pide el total de clases hasta que se ponga un valor válido
+    do{
         printf("Total de clases del semestre\n");
         printf("Ejemplo: 2 días x 16 semanas= 32 clases\n");
-        printf("Total clases (entre 1 y 100): \n");
-        totalClases[m] = 0;
-        scanf("%d", &totalClases[m]);
-        while (getchar() != '\n');
-        if (totalClases[m] <= 0 || totalClases[m] > 100) {
+        printf("Total clases (entre 1 y 100): \t");
+        scanf("%d",totalClases);
+        while (getchar() != '\n');  
+        if (*totalClases<=0 || *totalClases>100) {
             printf("Valor no válido, debe ser un número ENTERO entre 1 y 100\n");
         }
-    } while (totalClases[m] <= 0 || totalClases[m] > 100);
+    }while(*totalClases<=0 || *totalClases>100);
+}
+
+void horasDia(int *horas){ //se repite hasta que el usuario de un valor valido
+    do{
+        printf("Horas por día (entre 1 y 4):\t ");
+        scanf("%d", horas);
+        if (*horas<=0 || *horas>4){ //que sean positivas y menores a 4
+            printf("Valor no válido, debe ser un número ENTERO entre 1 y 4\n");  
+        }    
+    }while(*horas<=0 || *horas>4);
+}
+
+void diasAsig(int *dias){ //se repite hasta que el usuario de un valor valido
+do{
+        printf("Días asignados a la semana (entre 1 y 6) \t"); 
+        scanf("%d", dias);
+        if (*dias<=0 || *dias>6) { //que sean dias positivos y menores a 6
+            printf("Valor no válido, debe ser un número ENTERO entre 1 y 6\n");
+        }
+    } while(*dias<=0 || *dias>6);
+}
+
+void nomProfe (char profesor[MAXP]){ //pide el nombre del profesor/profesora
     
-    faltasMax[m] = calcularFaltasMaximas(totalClases[m], minimo); //idk si lo pusieron, pero aqui se debería llamar a la función
-    printf("--- Materia registrada exitosamente--- \n");
-    printf("Materia: %s\n", materia[m]);
-    printf("Profesor: %s\n", profesor[m]);
-    printf("Horario: %d dia(s) por semana, %d hora(s) por dia\n", dias[m], horas[m]);
-    printf("Total de clases: %d\n", totalClases[m]);
-    printf("Asistencia mínima: %.2f\n", minimo);
-    printf("Faltas máximas permitidas: %i\n", faltasMax[m]);
-    printf("Datos guardados\n");
+    bool error;
+
+do {
+        error = false;
+        bool noVacios= false; //se supone que esta vaciio hasta que se muestre lo contrario
+        bool soloLetras= true; //todo esta bien hasta encontrar algo inválido
+
+        printf("Nombre del profesor/profesora:\t ");
+        fgets(profesor, MAXP , stdin); //Lee 99 caracteres y \n
+
+        size_t len = strlen(profesor);
+        
+        // Limpieza del salto de linea \n o del exceso de caracteres 
+        if (len > 0 && profesor[len - 1] == '\n') {
+            // Si el ultimo caracter es \n, si cupo completo solo lo borramos
+            profesor[len - 1] = '\0';
+        } else {
+            // Si NO termino en '\n', quedo basura pendiente en el teclado:
+            // limpiamos hasta encontrar el '\n' del Enter.
+            int c;
+            while ((c = getchar()) != '\n' && c != EOF) {}
+        }
+        
+        //Revisar que no este vacio o solo con espacios/tabs
+        for (int i=0; profesor[i] != '\0'; i++) { //Aqui solo checa que no este vacio
+            if (profesor[i] != ' ' && profesor [i] != '\t'){
+                noVacios = true; //En efecto, no esta vacio
+            }
+        } 
+
+        if (!noVacios) {
+            printf("El nombre del profesor o de la profesora no puede estar vacio, intentelo de nuevo\n");
+            error = true;
+        }
+
+        //Revisar que solo tenga letras/espacios
+            for (int i= 0; profesor[i] != '\0'; i++) { //revisa cada caracter ingresado hasta llegar al final
+                if (!isalpha((unsigned char)profesor[i]) && profesor[i] != ' ') { //si No es una letra o espacio 
+                    soloLetras= false; //encontro algo inválido
+                }    
+            } 
+       
+        if (!soloLetras) {
+            printf("El nombre solo puede contener letras y espacios, intentelo de nuevo\n");
+            error = true;
+        }    
+
+    } while (error);
+}
+
+void pedirMateria(char materia[MAXT]) {
+    bool error;
+
+    do {
+        error = false;
+        bool noVacios= false; //se supone que esta vaciio hasta que se muestre lo contrario
+        bool soloLetras= true; //todo esta bien hasta encontrar algo inválido
+
+        printf("Materia\t");
+        fgets(materia, MAXT, stdin); //Lee hasta 99 caracteres desde el teclado (stdin)
+
+        size_t len = strlen(materia);
+        
+        // Limpieza del salto de linea \n o del exceso de caracteres 
+        if (len > 0 && materia[len - 1] == '\n') {
+            // Si el ultimo caracter es \n, si cupo completo solo lo borramos
+            materia[len - 1] = '\0';
+        } else {
+            // Si NO termino en '\n', quedo basura pendiente en el teclado:
+            // limpiamos hasta encontrar el '\n' del Enter.
+            int c;
+            while ((c = getchar()) != '\n' && c != EOF) {}
+        }
+        
+        //Revisar que no este vacio o solo con espacios/tabs
+        for (int i=0; materia[i] != '\0'; i++) { //Aqui solo checa que no este vacio
+            if (materia[i] != ' ' && materia [i] != '\t'){
+                noVacios = true; //En efecto, no esta vacio
+            }
+        } 
+
+        if (!noVacios) {
+            printf("El nombre de la materia no puede estar vacio, intentelo de nuevo\n");
+            error = true;
+        }
+
+        //Revisar que solo tenga letras/espacios
+            for (int i= 0; materia[i] != '\0'; i++) { //revisa cada caracter ingresado hasta llegar al final
+                if (!isalpha((unsigned char)materia[i]) && materia[i] != ' ') { //si No es una letra o espacio 
+                    soloLetras= false; //encontro algo inválido
+                }    
+            } 
+       
+        if (!soloLetras) {
+            printf("El nombre solo puede contener letras y espacios, intentelo de nuevo\n");
+            error = true;
+        }    
+
+    } while (error);
+}
+
+
+/*registrarMateria, diasAsig, horasDia y clasesSms les pasas la dirección (int *)
+porque necesitan escribir el número que el usuario teclea y que ese cambio se refleje al salir de la función.
+*/
+void AltaMateria(char materia[MAXT],char profesor[MAXP],int *dias,int *horas,int *totalClases) //funcion que llama a todas las demas, lo hice para que el main quedara más limpio
+{
+    printf("===== Alta de materia =====\n");
+    printf("Ingrese los datos socilitados y presione ENTER\n");
+    printf("Nombre de la materia:\n ");
+    pedirMateria(materia);
+    nomProfe(profesor);
+    diasAsig(dias);
+    horasDia(horas);
+    clasesSms(totalClases);
+    system(LIMPIAR);
+    informe(materia,profesor,*dias,*horas,*totalClases);
+        
 }
 
 // ALTA DE ALUMNO
@@ -492,11 +592,11 @@ void cambio()
                     printf("ERROR: ya hay %d materias registradas (maximo).\n", MAX_MATERIAS);
                 else
                 {
-                    AltaMateria(numMaterias);
+                    AltaMateria(materia[numMaterias], profesor[numMaterias],&dias[numMaterias], &horas[numMaterias], &totalClases[numMaterias]);
+                    faltasMax[numMaterias] = calcularFaltasMaximas(totalClases[numMaterias], minimo);    
                     mActual = numMaterias;      // la nueva queda seleccionada
                     numMaterias++;
                 }
-                Pausa("Presiona ENTER para volver al menú...");
 
             }
         }
