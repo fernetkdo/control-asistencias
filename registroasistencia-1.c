@@ -15,7 +15,7 @@
 #define MAX_ALUMNOS 55
 #define MAX_CLASES 100
 #define MAX_MATERIAS 6
-// #define ARCHIVO coso.csv
+#define ARCHIVO "asistencia.csv"
 #define MAXN 100 // Maximo de letras para el nombre (99 letras + '\0' de fin de texto)
 #define MAXC 11 // Se da espacio de sobra para que fgets NO recorte si escriben de mas
 
@@ -80,6 +80,10 @@ bool soloLetras(char texto[])
     } 
     return true; //todo el texto es válido 
 }
+
+void guardarCSV(void);
+void cargarCSV(void);
+
 // FUNCIONES DE ELECCIÓN DE MATERIA
 void elegirMateria(void)
 {
@@ -558,6 +562,7 @@ void cambio()
             Pausa("Presiona ENTER para volver al menú...");
         }
     }
+    guardarCSV(); // Guarda los cambios en el archivo CSV después de dar de alta o baja
 }
 
 //MODULO GENERAR NOTIFICACION
@@ -637,6 +642,7 @@ void RegistrarAsistencia(int m)
             }
         }
         clasesImpartidas[m] = numclase;
+        guardarCSV(); // Guarda los cambios en el archivo CSV después de registrar la asistencia
         printf("Cambios guardados, %d de %d clases registradas\n", clasesImpartidas[m], totalClases[m]);
         Pausa("Presiona ENTER para volver al menú...");
     }
@@ -757,11 +763,174 @@ void ReporteAsistencias(int m)
     } while (op != 0);
 }
 
+// MODULO DE CARGA Y LECTURA DE ARCHIVOS
+void guardarCSV(void)
+{
+    FILE *f = fopen(ARCHIVO, "w");
+    if (f == NULL)
+    {
+        printf("ERROR: no se pudo guardar %s\n", ARCHIVO);
+        return;
+    }
+    fputs("\xEF\xBB\xBF", f); // escribe el BOM que es necesario para que Excel reconozca los acentos y caracteres especiales
+
+    for (int m = 0; m < numMaterias; m++) // recorre todas las materias registradas
+    {
+        fprintf(f, "Materia,\"%s\"\n", materia[m]);
+        fprintf(f, "Profesor,\"%s\"\n", profesor[m]);
+        fprintf(f, "Dias por semana,%d\n", dias[m]);
+        fprintf(f, "Horas por dia,%d\n", horas[m]);
+        fprintf(f, "Total de clases,%d\n", totalClases[m]);
+        fprintf(f, "Asistencia minima %%,%.0f\n", minimo);
+        fprintf(f, "Faltas maximas,%d\n", faltasMax[m]);
+        fprintf(f, "Clases impartidas,%d\n\n", clasesImpartidas[m]);
+
+        fprintf(f, "No.,Cuenta,Nombre");
+        for (int c = 1; c <= clasesImpartidas[m]; c++)
+        {
+            fprintf(f, ",Clase %d", c);
+        }
+        fprintf(f, ",Asistencias,Faltas,Porcentaje,Estado\n");
+
+        for (int i = 1; i <= numAlumnos[m]; i++) // recorre todos los alumnos de la materia m
+        {
+            int asist = clasesImpartidas[m] - faltas[m][i];
+
+            fprintf(f, "%d,=\"%s\",\"%s\"", listas[m][i], cuentas[m][i], nombres[m][i]);
+            for (int c = 1; c <= clasesImpartidas[m]; c++)
+            {
+                fprintf(f, ",%d", registro[m][i][c]);
+            }
+            fprintf(f, ",%d,%d,", asist, faltas[m][i]);
+
+            if (clasesImpartidas[m] > 0)
+            {
+                fprintf(f, "%.2f,\"%s\"",
+                        CalcularPorcentaje(asist, clasesImpartidas[m]),
+                        obtenerNotificacion(faltas[m][i], faltasMax[m], 2));
+            }
+            else
+            {
+                fprintf(f, ","); // porcentaje y estado vacíos
+            }
+
+            fprintf(f, "\n");
+        }
+        fprintf(f, "\n"); // línea en blanco entre materias
+    }
+    fclose(f);
+}
+
+void cargarCSV(void)
+{
+    char linea[512];
+    FILE *f = fopen(ARCHIVO, "r");
+    if (f == NULL)
+    {
+        return; // si no existe el archivo, no hace nada
+    }
+
+    int m = -1; // índice de la materia actual
+    int leyendoAlumnos = 0;
+    int v, usados;
+
+    while (fgets(linea, sizeof(linea), f)) // lee una línea del archivo
+    {
+        char *p = linea;
+        if ((unsigned char)p[0] == 0xEF)
+        {
+            p += 3; // salta el BOM
+        }
+        p[strcspn(p, "\r\n")] = '\0';
+
+        if (p[0] == '\0') // línea en blanco: termina la tabla
+        {
+            leyendoAlumnos = 0;
+            continue;
+        }
+
+        if (strncmp(p, "Materia,", 8) == 0) // encabezado de una nueva materia
+        {
+            if (numMaterias >= MAX_MATERIAS)
+            {
+                break;
+            }
+            m = numMaterias++;
+            sscanf(p, "Materia,\"%99[^\"]\"", materia[m]); // lee el nombre de la materia entre comillas
+        }
+        else if (m < 0)
+        {
+            continue; // si no se ha leído ninguna materia, ignora las líneas hasta encontrar una
+        }
+        else if (strncmp(p, "Profesor,", 9) == 0)
+        {
+            sscanf(p, "Profesor,\"%99[^\"]\"", profesor[m]);
+        }
+        else if (strncmp(p, "Dias por semana,", 16) == 0)
+        {
+            sscanf(p, "Dias por semana,%d", &dias[m]);
+        }
+        else if (strncmp(p, "Horas por dia,", 14) == 0)
+        {
+            sscanf(p, "Horas por dia,%d", &horas[m]);
+        }
+        else if (strncmp(p, "Total de clases,", 16) == 0)
+        {
+            sscanf(p, "Total de clases,%d", &totalClases[m]);
+            faltasMax[m] = calcularFaltasMaximas(totalClases[m], minimo);
+        }
+        else if (strncmp(p, "Clases impartidas,", 18) == 0)
+        {
+            sscanf(p, "Clases impartidas,%d", &clasesImpartidas[m]);
+        }
+        else if (strncmp(p, "No.,", 4) == 0)
+        {
+            leyendoAlumnos = 1; // encabezado de la tabla de alumnos
+        }
+        else if (leyendoAlumnos)
+        {
+            int n, i = numAlumnos[m] + 1;
+
+            if (i > MAX_ALUMNOS)
+            {
+                continue;
+            }
+
+            if (sscanf(p, "%*d,=\"%10[^\"]\",\"%99[^\"]\"%n",
+                       cuentas[m][i], nombres[m][i], &n) < 2)
+            {
+                continue;
+            }
+
+            numAlumnos[m] = i;
+            listas[m][i] = i;
+            p += n;
+
+            for (int c = 1; c <= clasesImpartidas[m]; c++)
+            {
+                if (sscanf(p, ",%d%n", &v, &usados) != 1)
+                {
+                    break;
+                }
+                registro[m][i][c] = v;
+                if (v == 0)
+                {
+                    faltas[m][i]++;
+                }
+                p += usados;
+            }
+        }
+    }
+    fclose(f);
+    mActual = 0;
+}
+
 // MODULO PRINCIPAL
 int main(void) 
 {
     int M1, confirmar;
     int m; 
+    cargarCSV(); // Carga los datos del archivo CSV al iniciar el programa
     do
     {
         m = mActual; // Materia actual
