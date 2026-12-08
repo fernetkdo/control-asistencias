@@ -18,8 +18,6 @@
 #define ARCHIVO "asistencia.csv"
 #define MAXN 100 // Maximo de letras para el nombre (99 letras + '\0' de fin de texto)
 #define MAXC 11 // Se da espacio de sobra para que fgets NO recorte si escriben de mas
-#define MAXT 100
-#define MAXP 100
 
 // VARIABLES GLOBALES. En la parte inicial tiene el clasificador por materia
 int mActual = 0; // indicador de la materia actual (1 a 6)
@@ -63,24 +61,6 @@ int pedirRango(const char *pregunta, int min, int max)
         }
     } while (v < min || v > max);
     return v;
-}
-
-bool noVacios(char texto[]) 
-{
-    if (strlen(texto) == 0) { //Aqui solo checa que no este vacio
-        return false;
-    } 
-    return true;
-}
-
-bool soloLetras(char texto[]) 
-{ 
-    for (int i = 0; texto[i] != '\0'; i++) { //revisa cada caracter ingresado hasta llegar al final
-        if (!isalpha((unsigned char)texto[i]) && texto[i] != ' ') { //si No es una letra o espacio 
-            return false; //encontro algo inválido
-        }    
-    } 
-    return true; //todo el texto es válido 
 }
 
 void guardarCSV(void);
@@ -246,7 +226,7 @@ void pedirNom(char nomAlu[][MAXN], int idx) {
 // ALTA DE MATERIA
 // Aquí dias, horas y totalClases se pasan  por Valor (solo se  necesita imprimir los números, no cambiarlos)
 
-void informe(char materia[MAXT],char profesor[MAXP],int dias,int horas,int totalClases){ //imprime el reporte
+void informe(char materia[MAXN],char profesor[MAXN],int dias,int horas,int totalClases){ //imprime el reporte
     int faltasMax = calcularFaltasMaximas(totalClases, minimo); //idk si lo pusieron, pero aqui se debería llamar a la función
     printf("--- Materia registrada exitosamente--- \n");
     printf("Materia: %s\n", materia);
@@ -276,6 +256,7 @@ void horasDia(int *horas){ //se repite hasta que el usuario de un valor valido
     do{
         printf("Horas por día (entre 1 y 4):\t ");
         scanf("%d", horas);
+        while (getchar() != '\n'); 
         if (*horas<=0 || *horas>4){ //que sean positivas y menores a 4
             printf("Valor no válido, debe ser un número ENTERO entre 1 y 4\n");  
         }    
@@ -286,13 +267,14 @@ void diasAsig(int *dias){ //se repite hasta que el usuario de un valor valido
 do{
         printf("Días asignados a la semana (entre 1 y 6) \t"); 
         scanf("%d", dias);
+        while (getchar() != '\n'); 
         if (*dias<=0 || *dias>6) { //que sean dias positivos y menores a 6
             printf("Valor no válido, debe ser un número ENTERO entre 1 y 6\n");
         }
     } while(*dias<=0 || *dias>6);
 }
 
-void nomProfe (char profesor[MAXP]){ //pide el nombre del profesor/profesora
+void nomProfe (char profesor[MAXN]){ //pide el nombre del profesor/profesora
     
     bool error;
 
@@ -302,7 +284,7 @@ do {
         bool soloLetras= true; //todo esta bien hasta encontrar algo inválido
 
         printf("Nombre del profesor/profesora:\t ");
-        fgets(profesor, MAXP , stdin); //Lee 99 caracteres y \n
+        fgets(profesor, MAXN , stdin); //Lee 99 caracteres y \n
 
         size_t len = strlen(profesor);
         
@@ -344,7 +326,7 @@ do {
     } while (error);
 }
 
-void pedirMateria(char materia[MAXT]) {
+void pedirMateria(char materia[MAXN]) {
     bool error;
 
     do {
@@ -353,7 +335,7 @@ void pedirMateria(char materia[MAXT]) {
         bool soloLetras= true; //todo esta bien hasta encontrar algo inválido
 
         printf("Materia\t");
-        fgets(materia, MAXT, stdin); //Lee hasta 99 caracteres desde el teclado (stdin)
+        fgets(materia, MAXN, stdin); //Lee hasta 99 caracteres desde el teclado (stdin)
 
         size_t len = strlen(materia);
         
@@ -399,7 +381,7 @@ void pedirMateria(char materia[MAXT]) {
 /*registrarMateria, diasAsig, horasDia y clasesSms les pasas la dirección (int *)
 porque necesitan escribir el número que el usuario teclea y que ese cambio se refleje al salir de la función.
 */
-void AltaMateria(char materia[MAXT],char profesor[MAXP],int *dias,int *horas,int *totalClases) //funcion que llama a todas las demas, lo hice para que el main quedara más limpio
+void AltaMateria(char materia[MAXN],char profesor[MAXN],int *dias,int *horas,int *totalClases) //funcion que llama a todas las demas, lo hice para que el main quedara más limpio
 {
     printf("===== Alta de materia =====\n");
     printf("Ingrese los datos socilitados y presione ENTER\n");
@@ -482,8 +464,7 @@ void BajaMateria(int m)
     printf("Se BORRARÁN los datos de la materia actual, los %d alumnos registrados y las %d sesiones de asistencia.\n", numAlumnos[m], clasesImpartidas[m]);
     printf("esta acción no se puede deshacer\n");
     printf("¿Confirmas? (1 = Borrar todo, 2 = No, cancelar): ");
-    scanf("%d", &confi);
-    while (getchar() != '\n');
+    confi = pedirRango("Confirmas? (1 = Borrar todo, 2 = No, cancelar): ", 1, 2);
 
     if (confi == 1)
     {
@@ -558,7 +539,7 @@ void bajaAlumno(int m)
 }
 
 // MENU CAMBIOS
-void cambio() 
+void cambio(void) 
 {
     int c = -1;
     int nalu; //Cantidad de alumnos que el usuario quiere registrar 
@@ -570,7 +551,7 @@ void cambio()
     printf(" 2. Dar de baja (alumno o materia)\n");
     printf(" 0. Volver al menú principal\n");
     
-    scanf("%d", &c); // Lee la opción del usuario
+    c = pedirRango("Opcion: ", 0, 2); // Lee la opción del usuario
     while (getchar() != '\n'); // Borra el enter que queda en el buffer del teclado
     
     if (c == 1) 
@@ -579,25 +560,20 @@ void cambio()
         printf(" 2. Dar de alta a los alumnos del grupo\n");
         printf(" 0. Volver al menú principal\n");
         int da = -1; 
-        scanf("%d", &da); while (getchar() != '\n');
+        da = pedirRango("Opcion: ", 0, 2);
         if (da == 1) 
         {
             system(LIMPIAR);
-            if (clasesImpartidas[m] > 0) 
+            if (numMaterias >= MAX_MATERIAS)
             {
-                printf("ERROR: ya hay %d clases registrada(s).\n", clasesImpartidas[m]);
-            } else 
+               printf("ERROR: ya hay %d materias registradas (maximo).\n", MAX_MATERIAS);
+            }
+            else
             {
-                if (numMaterias >= MAX_MATERIAS)
-                    printf("ERROR: ya hay %d materias registradas (maximo).\n", MAX_MATERIAS);
-                else
-                {
-                    AltaMateria(materia[numMaterias], profesor[numMaterias],&dias[numMaterias], &horas[numMaterias], &totalClases[numMaterias]);
-                    faltasMax[numMaterias] = calcularFaltasMaximas(totalClases[numMaterias], minimo);    
-                    mActual = numMaterias;      // la nueva queda seleccionada
-                    numMaterias++;
-                }
-
+                AltaMateria(materia[numMaterias], profesor[numMaterias],&dias[numMaterias], &horas[numMaterias], &totalClases[numMaterias]);
+                faltasMax[numMaterias] = calcularFaltasMaximas(totalClases[numMaterias], minimo);    
+                mActual = numMaterias;      // la nueva queda seleccionada
+                numMaterias++;
             }
         }
         if (da == 2) 
@@ -611,7 +587,6 @@ void cambio()
                 printf("ERROR: ya hay sesiones registradas y la lista de alumnos no puede cambiar.\n");
             } else 
             {
-                
                 if (lista_alu < MAX_ALUMNOS)
                 {
                     nalu = pedirRango("Numero de alumnos a registrar (1 a 55): ", 1, MAX_ALUMNOS);
@@ -625,14 +600,13 @@ void cambio()
             Pausa("Presiona ENTER para volver al menú...");
         }
     }
-
     if (c == 2) 
     {
         printf("\n 1. Dar de baja a un alumno\n");
         printf(" 2. Dar de baja la materia\n");
         printf(" 0. Volver al menú principal\n");
         int db = -1; 
-        scanf("%d", &db); 
+        db = pedirRango("Opcion: ", 0, 2);
         while (getchar() != '\n');
         
         if (db == 1) 
@@ -768,9 +742,7 @@ void ReporteAsistencias(int m)
         printf("2. Reporte de Materia y Notificaciones para el Profesor\n");
         printf("0. Volver al Menu Principal\n");
         printf("========================================================\n");
-        printf("Opcion: ");
-        scanf("%d", &op);
-        while (getchar() != '\n');
+        op = pedirRango("Opcion: ", 0, 2);
 
         switch (op) {
             case 0:
@@ -1051,8 +1023,7 @@ int main(void)
         printf(" 0. Salir\n");
         printf("================================================\n");
         printf("Ingrese una opción: ");
-        scanf("%d", &M1);
-        while (getchar() != '\n');
+        M1 = pedirRango("Ingrese una opción: ", 0, 4);
         system(LIMPIAR);
         switch (M1)
         {
@@ -1105,8 +1076,7 @@ int main(void)
                 elegirMateria();
                 break;
             case 0:
-                printf("Seguro que deseas salir? (1 = Si, salir / 0 = no, volver al menú): ");
-                scanf("%d", &confirmar);
+                confirmar = pedirRango("Seguro que deseas salir? (1 = Si, salir / 0 = no, volver al menú): ", 0, 1);
                 while (getchar() != '\n');
                 if (confirmar != 1)
                 {
