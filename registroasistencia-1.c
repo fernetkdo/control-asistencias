@@ -40,7 +40,7 @@ void leerTexto(char *destino)
     scanf(" %99[^\n]", destino); // Lee hasta 99 caracteres o hasta encontrar un salto de línea
 }
 
-void Pausa(const char *mensaje) 
+void Pausa(const char *mensaje) // Muestra un mensaje y espera a que el usuario presione ENTER
 {
     printf("\n%s\n", mensaje);
     getchar();
@@ -397,7 +397,7 @@ void AltaMateria(char materia[MAXN],char profesor[MAXN],int *dias,int *horas,int
 }
 
 // ALTA DE ALUMNO
-int solicitarDatosAlu(int m, int nalu)
+int solicitarDatosAlu(int m, int nalu) // funcion que pide los datos de los alumnos y los guarda en las variables globales
 {
     printf("\n====== REGISTRAR ALUMNOS Y/O ALUMNAS DEL GRUPO ======\n");
     for (int i = 1; i <= nalu; i++)
@@ -456,14 +456,13 @@ void copiarMateria(int d, int s) // copia todos los datos de la materia origen (
     }
 }
 
-void BajaMateria(int m)
+void BajaMateria(int m) // da de baja la materia m y todos sus datos, alumnos y asistencias
 {
     int confi = 0;
     printf("Dar de baja una materia\n");
     printf("Materia: %s\n", materia[m]);
     printf("Se BORRARÁN los datos de la materia actual, los %d alumnos registrados y las %d sesiones de asistencia.\n", numAlumnos[m], clasesImpartidas[m]);
     printf("esta acción no se puede deshacer\n");
-    printf("¿Confirmas? (1 = Borrar todo, 2 = No, cancelar): ");
     confi = pedirRango("Confirmas? (1 = Borrar todo, 2 = No, cancelar): ", 1, 2);
 
     if (confi == 1)
@@ -491,7 +490,7 @@ void bajaAlumno(int m)
     char cuentaBuscada[100]; //guarda el número de cuenta
     printf("Dar de baja a un alumno\n");
     printf("Alumnos registrados\n");
-    for (i = 1; i <= numAlumnos[m]; i++)
+    for (i = 1; i <= numAlumnos[m]; i++) // Recorre todos los alumnos registrados y los muestra en pantalla
     {
         printf("No. %d | No, de cuenta: %s | %s\n", listas[m][i], cuentas[m][i], nombres[m][i]);
     }
@@ -543,8 +542,6 @@ void cambio(void)
 {
     int c = -1;
     int nalu; //Cantidad de alumnos que el usuario quiere registrar 
-    int lista_alu = 0;   // Contador de alumnos ya registrados
-    int i=0;
     int m = mActual; // Materia actual
     printf("================ REGISTRO CAMBIOS ================\n");
     printf(" 1. Dar de alta (alumno o materia)\n");
@@ -552,7 +549,6 @@ void cambio(void)
     printf(" 0. Volver al menú principal\n");
     
     c = pedirRango("Opcion: ", 0, 2); // Lee la opción del usuario
-    while (getchar() != '\n'); // Borra el enter que queda en el buffer del teclado
     
     if (c == 1) 
     {
@@ -587,15 +583,8 @@ void cambio(void)
                 printf("ERROR: ya hay sesiones registradas y la lista de alumnos no puede cambiar.\n");
             } else 
             {
-                if (lista_alu < MAX_ALUMNOS)
-                {
-                    nalu = pedirRango("Numero de alumnos a registrar (1 a 55): ", 1, MAX_ALUMNOS);
-                    numAlumnos[m] = solicitarDatosAlu(m, nalu);
-                } 
-                else 
-                {
-                    printf("\n[!] Se a alcanzado el límite máximo de alumnos (60)\n");
-                }
+                nalu = pedirRango("Numero de alumnos a registrar (1 a 55): ", 1, MAX_ALUMNOS);
+                numAlumnos[m] = solicitarDatosAlu(m, nalu);
             }
             Pausa("Presiona ENTER para volver al menú...");
         }
@@ -607,7 +596,6 @@ void cambio(void)
         printf(" 0. Volver al menú principal\n");
         int db = -1; 
         db = pedirRango("Opcion: ", 0, 2);
-        while (getchar() != '\n');
         
         if (db == 1) 
         {
@@ -844,7 +832,6 @@ void guardarCSV(void)
         printf("ERROR: no se pudo guardar %s\n", ARCHIVO);
         return;
     }
-    fputs("\xEF\xBB\xBF", f); // escribe el BOM que es necesario para que Excel reconozca los acentos y caracteres especiales
 
     for (int m = 0; m < numMaterias; m++) // recorre todas las materias registradas
     {
@@ -1022,7 +1009,6 @@ int main(void)
         printf(" 4. Elegir materia\n");
         printf(" 0. Salir\n");
         printf("================================================\n");
-        printf("Ingrese una opción: ");
         M1 = pedirRango("Ingrese una opción: ", 0, 4);
         system(LIMPIAR);
         switch (M1)
@@ -1077,7 +1063,6 @@ int main(void)
                 break;
             case 0:
                 confirmar = pedirRango("Seguro que deseas salir? (1 = Si, salir / 0 = no, volver al menú): ", 0, 1);
-                while (getchar() != '\n');
                 if (confirmar != 1)
                 {
                     M1 = -1;

@@ -4,3 +4,5 @@ asistencias.exe
 registroasistencia.exe
 registroasistencia
 asistencia.csv
+.vscode/launch.json
+.vscode/tasks.json
