@@ -53,7 +53,8 @@ int pedirRango(const char *pregunta, int min, int max) {
     do 
     {
         printf("%s", pregunta);
-        v = -1; scanf("%d", &v); while (getchar() != '\n');
+        v = -1; 
+        scanf("%d", &v); while (getchar() != '\n');
         if (v < min || v > max)
         {
             printf("Valor no valido. Debe ser un numero entero entre %d y %d.\n", min, max);
@@ -62,6 +63,7 @@ int pedirRango(const char *pregunta, int min, int max) {
     return v;
 }
 
+// DECLARACION DE FUNCIONES DE GUARDADO Y CARGA DE DATOS
 void guardarCSV(void);
 void cargarCSV(void);
 
@@ -109,7 +111,7 @@ int BuscarAlumno(int m, int cantidad, const char *cuentaBuscada) {
 }
 
 
-// FUNCIONES PARA REGISTRAR ALUMNOS 
+// FUNCIONES DE VALIDACION DE DATOS DE ALUMNOS Y MATERIAS
 // Funcion que pide y valida el numero de cuenta
 void pedirCuenta(char cuenta[][MAXC], int idx){   
     bool error; //Dice si hubo algun error al escribir (true = repetir o sea que hubo error)
@@ -419,7 +421,7 @@ void limpiarMateria(int m) // vacia todos los datos de la materia m con caracter
     dias[m] = horas[m] = totalClases[m] = faltasMax[m] = 0;
     numAlumnos[m] = clasesImpartidas[m] = 0;
 
-    for (int i = 0; i <= MAX_ALUMNOS; i++)
+    for (int i = 0; i <= MAX_ALUMNOS; i++) // Recorre todos los alumnos y borra sus datos
     {
         cuentas[m][i][0] = '\0';
         nombres[m][i][0] = '\0';
@@ -833,7 +835,7 @@ void guardarCSV(void)
 
     for (int m = 0; m < numMaterias; m++) // recorre todas las materias registradas
     {
-        fprintf(f, "Materia,\"%s\"\n", materia[m]);
+        fprintf(f, "Materia,\"%s\"\n", materia[m]); 
         fprintf(f, "Profesor,\"%s\"\n", profesor[m]);
         fprintf(f, "Dias por semana,%d\n", dias[m]);
         fprintf(f, "Horas por dia,%d\n", horas[m]);
@@ -919,51 +921,50 @@ void cargarCSV(void)
         {
             continue; // si no se ha leido ninguna materia, ignora las lineas hasta encontrar una
         }
-        else if (strncmp(p, "Profesor,", 9) == 0)
+        else if (strncmp(p, "Profesor,", 9) == 0) // encabezado del profesor de la materia
         {
             sscanf(p, "Profesor,\"%99[^\"]\"", profesor[m]);
         }
-        else if (strncmp(p, "Dias por semana,", 16) == 0)
+        else if (strncmp(p, "Dias por semana,", 16) == 0) // encabezado de los dias por semana
         {
             sscanf(p, "Dias por semana,%d", &dias[m]);
         }
-        else if (strncmp(p, "Horas por dia,", 14) == 0)
+        else if (strncmp(p, "Horas por dia,", 14) == 0) // encabezado de las horas por dia
         {
             sscanf(p, "Horas por dia,%d", &horas[m]);
         }
-        else if (strncmp(p, "Total de clases,", 16) == 0)
+        else if (strncmp(p, "Total de clases,", 16) == 0) // encabezado del total de clases
         {
             sscanf(p, "Total de clases,%d", &totalClases[m]);
             faltasMax[m] = calcularFaltasMaximas(totalClases[m], minimo);
         }
-        else if (strncmp(p, "Clases impartidas,", 18) == 0)
+        else if (strncmp(p, "Clases impartidas,", 18) == 0) // encabezado de las clases impartidas
         {
             sscanf(p, "Clases impartidas,%d", &clasesImpartidas[m]);
         }
-        else if (strncmp(p, "No.,", 4) == 0)
+        else if (strncmp(p, "No.,", 4) == 0) // encabezado de la tabla de alumnos
         {
             leyendoAlumnos = 1; // encabezado de la tabla de alumnos
         }
-        else if (leyendoAlumnos)
+        else if (leyendoAlumnos) // lee los datos de un alumno
         {
             int n, i = numAlumnos[m] + 1;
 
             if (i > MAX_ALUMNOS)
             {
-                continue;
+                continue; // si ya se alcanzo el maximo de alumnos, ignora la linea
             }
 
-            if (sscanf(p, "%*d,=\"%10[^\"]\",\"%99[^\"]\"%n",
-                       cuentas[m][i], nombres[m][i], &n) < 2)
+            if (sscanf(p, "%*d,=\"%10[^\"]\",\"%99[^\"]\"%n",cuentas[m][i], nombres[m][i], &n) < 2)
             {
-                continue;
+                continue; // si no se pudo leer la cuenta y el nombre, ignora la linea
             }
 
             numAlumnos[m] = i;
             listas[m][i] = i;
             p += n;
 
-            for (int c = 1; c <= clasesImpartidas[m]; c++)
+            for (int c = 1; c <= clasesImpartidas[m]; c++) // lee las asistencias de cada clase
             {
                 if (sscanf(p, ",%d%n", &v, &usados) != 1)
                 {
@@ -999,17 +1000,17 @@ void portadaProyecto(void)
     printf("  Grupo: 04            Equipo: 1\n");
     printf("  Fecha de entrega: 11 de Diciembre del 2026\n\n");
     printf("  Integrantes:\n");
-    printf("    - Aguilar Diaz Adair Leonardo\n");
-    printf("    - Chavelas Ortiz Gabriela Itandehui\n");
-    printf("    - Corchado Gil Luis Fernando\n");
-    printf("    - Gomez Garcia Julieta Lissete\n");
-    printf("    - Lopez Barcenas Ariadna\n");
-    printf("    - Manrique Lazaro Jesus Emiliano\n");
-    printf("    - Moreno Hernandez Emiliano\n");
-    printf("    - Rodriguez Gomez Dulce Giovanna\n");
-    printf("    - Valdez Rojas Ixchel Estrella\n");
-    printf("    - Velazquez Hurtado Kelly Citlally\n");
-    printf("    - Zurita Navarrete Elizabeth\n");
+    printf("    - Aguilar Díaz Adair Leonardo 324048852\n");
+    printf("    - Chavelas Ortiz Gabriela Itandehui 320155419\n");
+    printf("    - Corchado Gil Luis Fernando 324303894\n");
+    printf("    - Gomez Garcia Julieta Lissete 324103838\n");
+    printf("    - Lopez Barcenas Ariadna 324064300\n");
+    printf("    - Manrique Lazaro Jesus Emiliano 324205200\n");
+    printf("    - Moreno Hernandez Emiliano 324276088\n");
+    printf("    - Rodriguez Gomez Dulce Giovanna 324053960\n");
+    printf("    - Valdez Rojas Ixchel Estrella 324123676\n");
+    printf("    - Velazquez Hurtado Kelly Citlally 324158333\n");
+    printf("    - Zurita Navarrete Elizabeth 324302055\n");
     printf("====================================================================\n\n");
     Pausa("Presiona ENTER para iniciar el programa...");
   
