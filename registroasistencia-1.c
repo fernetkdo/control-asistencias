@@ -864,9 +864,7 @@ void guardarCSV(void)
 
             if (clasesImpartidas[m] > 0)
             {
-                fprintf(f, "%.2f,\"%s\"",
-                        CalcularPorcentaje(asist, clasesImpartidas[m]),
-                        obtenerNotificacion(faltas[m][i], faltasMax[m], 2));
+                fprintf(f, "%.2f,\"%s\"",CalcularPorcentaje(asist, clasesImpartidas[m]),obtenerNotificacion(faltas[m][i], faltasMax[m], 2));
             }
             else
             {
@@ -882,11 +880,11 @@ void guardarCSV(void)
 
 void cargarCSV(void)
 {
-    char linea[512];
+    char linea[800];
     FILE *f = fopen(ARCHIVO, "r");
     if (f == NULL)
     {
-        return; // si no existe el archivo, no hace nada
+        return;
     }
 
     int m = -1; // indice de la materia actual
